@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Free, private scam-message checker. Paste a suspicious text, email, or DM and get a plain-English verdict in seconds. No account, no install, nothing leaves your browser.">
+<title>Scam Message Checker — Free, Private, No Account</title>
+<style>
+  :root{
+    --bg:#f4f7fa; --card:#ffffff; --ink:#15202b; --muted:#4a5a68;
+    --line:#d7e0e8; --brand:#0f3d5c; --focus:#1a73a8;
+    --scam-bg:#fdecea; --scam-line:#c0392b; --scam-ink:#7a1a12;
+    --sus-bg:#fff6e6; --sus-line:#c87f0a; --sus-ink:#704608;
+    --low-bg:#eef6f0; --low-line:#3a7d5d; --low-ink:#1d4b37;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:400 18px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:660px; margin:0 auto; padding:20px 16px 40px}
+  header h1{font-size:1.7rem; line-height:1.2; margin:.2em 0 .15em}
+  header p.sub{color:var(--muted); margin:.1em 0 0; font-size:1.02rem}
+  .privacy{
+    background:#e7f3ec; border:1px solid #bcdcc8; color:#16533a;
+    border-radius:12px; padding:12px 14px; margin:18px 0; font-size:.98rem;
+  }
+  .privacy b{color:#0e3f2c}
+  label.lead{display:block; font-weight:700; margin:18px 0 8px; font-size:1.05rem}
+  textarea{
+    width:100%; min-height:150px; resize:vertical; padding:14px;
+    font-size:1.05rem; line-height:1.5; color:var(--ink);
+    background:var(--card); border:2px solid var(--line); border-radius:12px;
+  }
+  textarea:focus{outline:3px solid var(--focus); outline-offset:1px; border-color:var(--focus)}
+  .btnrow{display:flex; gap:10px; margin-top:12px; flex-wrap:wrap}
+  button{
+    font:inherit; font-weight:700; cursor:pointer; border-radius:12px;
+    min-height:52px; padding:0 20px; border:2px solid transparent;
+  }
+  .primary{background:var(--brand); color:#fff; flex:1 1 auto; min-width:180px}
+  .primary:active{transform:translateY(1px)}
+  .ghost{background:#fff; color:var(--brand); border-color:var(--line)}
+  button:focus-visible{outline:3px solid var(--focus); outline-offset:2px}
+  .examples{margin:22px 0 4px}
+  .examples h2{font-size:1.02rem; margin:0 0 8px; color:var(--muted); font-weight:700}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    background:#fff; border:1.5px solid var(--line); color:var(--brand);
+    border-radius:999px; min-height:44px; padding:0 14px; font-size:.92rem; font-weight:600;
+  }
+  /* Verdict */
+  #verdict{margin-top:20px}
+  .vcard{border-radius:16px; padding:18px 16px; border:2px solid}
+  .vcard.scam{background:var(--scam-bg); border-color:var(--scam-line)}
+  .vcard.suspicious{background:var(--sus-bg); border-color:var(--sus-line)}
+  .vcard.low{background:var(--low-bg); border-color:var(--low-line)}
+  .vlabel{font-size:1.4rem; font-weight:800; margin:0 0 2px}
+  .scam .vlabel{color:var(--scam-ink)} .suspicious .vlabel{color:var(--sus-ink)} .low .vlabel{color:var(--low-ink)}
+  .disclaimer{font-size:.82rem; color:var(--muted); margin:4px 0 14px}
+  .vsec{background:rgba(255,255,255,.65); border-radius:12px; padding:12px 14px; margin:10px 0}
+  .vsec h3{margin:0 0 8px; font-size:1rem}
+  .vsec ul{margin:0; padding-left:1.2em}
+  .vsec li{margin:5px 0}
+  .flag{font-weight:600}
+  .ev{color:var(--muted); font-weight:400; font-size:.9rem}
+  .nextbox{background:#eaf1f6; border:1px solid #cdddea; border-radius:12px; padding:12px 14px; margin-top:10px}
+  .nextbox h3{margin:.1em 0 .5em; font-size:1rem}
+  .nextbox ul{margin:0; padding-left:1.2em}
+  .nextbox li{margin:6px 0}
+  .alwaysnote{font-size:.9rem; color:var(--muted); margin-top:10px}
+  /* Self test */
+  details.selftest{margin-top:26px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:4px 14px}
+  details.selftest summary{cursor:pointer; font-weight:700; padding:12px 0; font-size:1rem}
+  table{width:100%; border-collapse:collapse; font-size:.9rem; margin:6px 0 14px}
+  th,td{text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top}
+  .pass{color:#1d4b37; font-weight:700} .fail{color:#9b1c13; font-weight:700}
+  footer{margin-top:30px; text-align:center; color:var(--muted); font-size:.9rem; line-height:1.5}
+  footer .brand{font-weight:700; color:var(--brand)}
+  .sronly{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Scam Message Checker</h1>
+    <p class="sub">Paste a suspicious text, email, or DM. Get a plain-English read in seconds.</p>
+  </header>
+
+  <div class="privacy" role="note">
+    <b>Your message stays on this page.</b> No account, no app, no uploads, no tracking.
+    Everything runs inside your browser — you can even turn off Wi-Fi and it still works.
+  </div>
+
+  <label class="lead" for="msg">Paste the message you're unsure about</label>
+  <textarea id="msg" placeholder="Example: &quot;Your account will be suspended. Verify now: http://...&quot;" aria-describedby="privhint"></textarea>
+  <span id="privhint" class="sronly">Your text is analyzed locally and never sent anywhere.</span>
+
+  <div class="btnrow">
+    <button class="primary" id="checkBtn">Check this message</button>
+    <button class="ghost" id="clearBtn">Clear</button>
+  </div>
+
+  <div class="examples">
+    <h2>Or try an example:</h2>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div id="verdict" aria-live="polite"></div>
+
+  <details class="selftest">
+    <summary>How accurate is it? (run the built-in self-test)</summary>
+    <p style="font-size:.92rem;color:var(--muted)">
+      The six examples below are run through the same engine you just used. "Expected" is
+      the verdict tier each example was written to land in; "Actual" is what the engine
+      returned. This is a sanity check, not proof of real-world accuracy.
+    </p>
+    <table id="sttable"><thead>
+      <tr><th>Example</th><th>Expected</th><th>Actual</th><th>Result</th></tr>
+    </thead><tbody></tbody></table>
+  </details>
+
+  <footer>
+    <p class="brand">Free tool from PwnThePrompt — "I break AI before attackers do."</p>
+    <p>Automated analysis for informational purposes only. Not legal, financial, or security advice.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ============================================================================
+   Scam Message Checker — client-side heuristic engine (v1)
+   No network, no storage, no dependencies. English-language patterns.
+   Verdicts are tiered and NEVER say "safe" or "legitimate".
+   ========================================================================== */
+
+/* --- Link analysis helpers ------------------------------------------------ */
+var SHORTENERS = ["bit.ly","tinyurl.com","t.co","goo.gl","ow.ly","is.gd","buff.ly",
+  "rebrand.ly","cutt.ly","rb.gy","shorturl.at","tiny.cc","bl.ink","lnkd.in"];
+var SUS_TLDS = [".top",".xyz",".live",".click",".shop",".cfd",".icu",".rest",".sbs",
+  ".cyou",".quest",".monster",".work",".zip",".mov",".country",".gq",".tk",".ml"];
+var BRANDS = ["paypal","chase","amazon","apple","microsoft","netflix","usps","fedex",
+  "ups","dhl","irs","wellsfargo","bankofamerica","citibank","coinbase","zelle","venmo",
+  "walmart","instagram","facebook","whatsapp","google","geeksquad","norton","mcafee",
+  "ezpass","e-zpass","sunpass","dmv"];
+var OFFICIAL = { // brand -> the registrable domain it legitimately uses
+  paypal:"paypal.com", chase:"chase.com", amazon:"amazon.com", apple:"apple.com",
+  microsoft:"microsoft.com", netflix:"netflix.com", usps:"usps.com", fedex:"fedex.com",
+  ups:"ups.com", dhl:"dhl.com", irs:"irs.gov", wellsfargo:"wellsfargo.com",
+  bankofamerica:"bankofamerica.com", citibank:"citi.com", coinbase:"coinbase.com",
+  zelle:"zellepay.com", venmo:"venmo.com", walmart:"walmart.com",
+  instagram:"instagram.com", facebook:"facebook.com", whatsapp:"whatsapp.com",
+  google:"google.com", norton:"norton.com", mcafee:"mcafee.com"
+};
+
+function registrable(host){
+  var parts = host.split(".");
+  return parts.slice(-2).join(".");
+}
+function analyzeLinks(text){
+  var out = {weight:0, reasons:[], urls:[]};
+  var re = /\b((?:https?:\/\/)?(?:www\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9-]+)+)(\/[^\s)]*)?/gi;
+  var m, seen={};
+  while((m = re.exec(text))){
+    var raw = m[0];
+    var hostPart = m[1].replace(/^https?:\/\//i,"").replace(/^www\./i,"");
+    var host = hostPart.toLowerCase();
+    // skip things that look like plain sentences / emails handled elsewhere
+    if(!/\.[a-z]{2,}$/i.test(host)) continue;
+    if(seen[host]) continue; seen[host]=1;
+    out.urls.push(host);
+    var isHttps = /^https:\/\//i.test(raw);
+    var hasScheme = /^https?:\/\//i.test(raw);
+    var reg = registrable(host);
+
+    if(SHORTENERS.indexOf(host)>=0 || SHORTENERS.indexOf(reg)>=0){
+      out.weight += 2.5; out.reasons.push("Uses a link shortener ("+host+") that hides the real destination.");
+      continue;
+    }
+    if(/^\d{1,3}(\.\d{1,3}){3}/.test(host)){
+      out.weight += 2.5; out.reasons.push("Links to a raw IP address instead of a real site name.");
+      continue;
+    }
+    var sawBrand=false;
+    for(var b=0;b<BRANDS.length;b++){
+      if(host.indexOf(BRANDS[b])>=0){
+        var off = OFFICIAL[BRANDS[b]];
+        if(off){
+          sawBrand=true; // a brand with a known-good domain
+          if(reg !== off){
+            out.weight += 3;
+            out.reasons.push("Link pretends to be "+BRANDS[b]+" but the real address is \""+reg+"\", not "+off+".");
+          }
+        } else if(!/\.gov$/.test(reg)){
+          // toll/DMV/agency brands: legitimate ones live on .gov or official carrier sites
+          out.weight += 2.5;
+          out.reasons.push("Link uses the \""+BRANDS[b]+"\" name on \""+reg+"\", which is not an official .gov address.");
+        }
+        break;
+      }
+    }
+    if(!sawBrand){
+      for(var t=0;t<SUS_TLDS.length;t++){
+        if(host.endsWith(SUS_TLDS[t])){ out.weight += 1.6; out.reasons.push("Link ends in \""+SUS_TLDS[t]+"\", a domain type heavily used by scams."); break; }
+      }
+    }
+    if(hasScheme && !isHttps){ out.weight += 1.2; out.reasons.push("Link is insecure (http://, not https://)."); }
+    if(host.indexOf("xn--")>=0){ out.weight += 2; out.reasons.push("Link uses disguised look-alike characters (punycode)."); }
+    if(!sawBrand && (host.match(/-/g)||[]).length>=2){ out.weight += 1; out.reasons.push("Link domain uses several hyphens, a common disguise trick."); }
+  }
+  if(out.weight>5) out.weight=5; // cap link contribution
+  return out;
+}
+
+/* --- Signal detectors ----------------------------------------------------- */
+function mk(id,label,why,weight,re){ return {id:id,label:label,why:why,weight:weight,re:re}; }
+var SIGNALS = [
+  mk("urgency","Urgency or secrecy pressure",
+     "Real organizations give you time. Pressure to act 'right now' or to keep it secret is the #1 scam tactic.",2,
+     /\b(urgent|immediately|right away|right now|act now|as soon as possible|within \d+ ?(hours?|minutes?)|final notice|last warning|account (will be|has been) (suspended|locked|closed|deactivated|restricted)|suspend(ed|ing)? your account|limited time|expires? (today|soon|within)|don'?t tell|do not tell|keep (this|it) (a )?secret|strictly confidential|between us)\b/i),
+  mk("threat","Threats or scary consequences",
+     "Agencies and banks don't threaten arrest, lawsuits, or instant shut-off by text or phone.",2,
+     /\b(arrest(ed)?|warrant|lawsuit|sued|legal action|penalt(y|ies)|deported|prosecut(e|ion)|seiz(e|ed|ure)|frozen|terminate(d)?|blacklist|court)\b/i),
+  mk("gov","Government / agency impersonation",
+     "Scammers pose as the IRS, Social Security, the DMV, or a toll agency. These contact you by mail, not surprise texts with a pay link.",2,
+     /\b(irs|internal revenue|social security|ssa|medicare|medicaid|fbi|cia|dea|homeland security|uscis|immigration|sheriff|police department|federal (agent|grant)|government grant|e-?z ?pass|sunpass|toll(s| road| ?way| by plate)?|unpaid toll|toll (charge|balance|violation|invoice)|dmv|department of motor vehicles|vehicle registration)\b/i),
+  mk("bank","Bank / payment-provider impersonation",
+     "A message claiming to be your bank or a pay app — especially about 'unusual activity' — is a classic hook.",2,
+     /\b(your bank|wells fargo|chase|bank of america|citibank|capital one|paypal|venmo|zelle|cash ?app|card services|fraud department|account (team|security)|unusual (activity|sign-?in)|unauthorized (charge|transaction))\b/i),
+  mk("delivery","Delivery / package impersonation",
+     "Fake USPS/FedEx/UPS 'delivery problem' texts are one of the most common scams, usually with a pay-a-fee link.",1.8,
+     /\b(usps|fedex|ups|dhl|royal mail|customs (fee|hold)|undeliverable|redelivery|package (is )?(on hold|held|pending)|parcel|shipment|tracking (number|update)|delivery (attempt|failed|fee))\b/i),
+  mk("payment","Demand for untraceable payment or a 'fee'",
+     "No real company, agency, or family member asks to be paid in gift cards, wire transfers, or crypto — or to clear a surprise 'fee'. That request alone means stop.",4,
+     /\b(gift ?cards?|google play card|apple (gift )?card|itunes card|steam card|vanilla card|prepaid card|wire transfer|western union|moneygram|bitcoin|btc|ethereum|crypto(currency)?|usdt|wallet address|send .{0,12}(zelle|venmo|cash ?app)|pay(ment)? (a )?(fee|fine|tax)|processing fee|redelivery fee|release fee|clearance fee|unpaid toll|outstanding toll|toll (fee|charge|violation|balance|payment)|settle .{0,12}toll|administrative fee)\b/i),
+  mk("cred","Credential or code harvesting",
+     "Asking you to 'verify', log in, or share a password, PIN, or one-time code through a message is how accounts get stolen.",3,
+     /\b(verify your (account|identity|information|card)|confirm your (account|identity|details|information)|update your (payment|billing|account|card)|log ?in to|sign ?in to|enter your (password|pin|ssn|social security|card number)|one[- ]?time (code|password|pin)|\botp\b|verification code|security code|2fa|two[- ]?factor|reset your password|click (here|the link|below) to (verify|confirm|log ?in|update|secure|reactivate))\b/i),
+  mk("toogood","Too good to be true",
+     "Winnings, prizes, giveaways, and 'guaranteed returns' you didn't sign up for are bait.",2,
+     /\b(you'?ve won|you have won|congratulations|you'?re a winner|prize|lottery|jackpot|claim your (prize|reward|funds)|unclaimed (funds|money|inheritance)|inheritance|giveaway|free (gift|money|cash|iphone|crypto)|double your (money|crypto|investment)|guaranteed (returns?|profit)|risk[- ]?free (investment|profit)|investment opportunity)\b/i),
+  mk("family","Family / known-contact framing",
+     "'It's me, I lost my phone, this is my new number' sets up a con — and AI can now fake a familiar voice. On its own it's a soft signal; with money or secrecy it's a scam script.",1.2,
+     /\b(it'?s me|this is your (son|daughter|grandson|granddaughter|mom|dad|mother|father)|i'?m in (trouble|jail|the hospital)|i (was|got) (arrested|in an accident)|stranded|lost my (phone|wallet)|this is my new (number|phone))\b/i),
+  mk("emergency","Emergency money or secrecy pressure",
+     "A request to send money, post bail, or keep it secret — the payload of a family-emergency con.",3,
+     /\b(need (money|cash|funds|gift ?cards?)|send (me )?(money|cash|\$\s?\d)|post (my )?bail|bail(ed)? (me )?out|wire (me|us|the) (money|funds|cash)|don'?t tell (mom|dad|anyone|the family)|keep (this|it) between us)\b/i),
+  mk("bec","Vendor / invoice bank-change (BEC)",
+     "A supplier 'changing' its bank details or remittance account is the classic business-email-compromise move. Always confirm by phone before paying.",3,
+     /\b(payment details (have )?changed|bank(ing)? (details|account|information) (have )?(changed|been updated)|new bank(ing)? (account|details)|updated (remittance|banking|payment|wire) (details|information|instructions)|change(d)? (our|the) (bank|account|payment) (details|information)|use this (bank )?account instead|new (wire|payment) instructions|remit(tance)? to the (new|updated) account|update (your|our) records with the new)\b/i),
+  mk("jobscam","Job / fake-check scam",
+     "Deposit-this-check, buy-equipment-from-our-vendor, no-interview, and pay-upfront-for-training offers are classic job scams.",3.5,
+     /\b(send(ing)? you a (cashier'?s )?check|deposit (the|this) check|mobile deposit the check|buy (equipment|supplies|software|materials) from (our|a|the) (vendor|supplier)|remote data[- ]entry|work[- ]from[- ]home .{0,24}\$\s?\d|\$\s?\d{2,3}\s?(\/|per )?(hr|hour)\b|no interview (needed|required)|hiring without (an )?interview|upfront (fee|payment|cost) (for|to cover) (training|equipment|materials|a kit)|pay for your (equipment|training) (kit)?|reshipping|package (forwarding|reshipping))\b/i),
+  mk("pig","Investment 'mentor' / pig-butchering",
+     "A new 'friend' or 'mentor' promising big trading returns, then moving you to WhatsApp/Telegram and crypto, is a long-con (pig-butchering).",3,
+     /\b(i can teach you (to|how to) (trade|invest|earn)|teach you to (trade|earn)|my (uncle|aunt|mentor|cousin|friend|teacher) (taught|showed) me|guaranteed (daily |weekly |monthly )?(returns?|profits?|roi)|\d{2,4}\s?% (returns?|profit|daily|weekly|roi|gains?)|high[- ]?return investment|signals? group|copy my trades|crypto (mentor|coach|signals|expert)|investment (coach|mentor|platform|guru))\b/i),
+  mk("offchannel","Push to move off-channel",
+     "Being told to continue on WhatsApp/Telegram, text a new number, or call a number in the message keeps you away from real support.",1.5,
+     /\b(text me (at|back|now)|whats ?app|telegram|signal app|move (this|the conversation) to|contact me (at|on|directly)|reply (yes|y|stop|1) to|call (me |us )?(this number|the number below|now at)|download (the|our) app|dm me|message me on)\b/i)
+];
+
+/* --- Core analysis -------------------------------------------------------- */
+function analyze(text){
+  var fired=[], score=0, ids={};
+  for(var i=0;i<SIGNALS.length;i++){
+    var s=SIGNALS[i], m=s.re.exec(text);
+    if(m){
+      ids[s.id]=true; score+=s.weight;
+      fired.push({id:s.id,label:s.label,why:s.why,evidence:(m[0]||"").trim().slice(0,60)});
+    }
+  }
+  var links=analyzeLinks(text);
+  if(links.weight>0){
+    score+=links.weight; ids.link=true;
+    fired.push({id:"link",label:"Suspicious or disguised link",
+      why:links.reasons.join(" "),evidence:(links.urls[0]||"")});
+  }
+
+  // High-confidence combinations
+  var impersonation = ids.gov||ids.bank||ids.delivery;
+  var family = ids.family||ids.emergency;
+  var becContext = /\b(invoice|remittance|wire|vendor|supplier|account number|routing number|w-?9|purchase order|po\s?#|outstanding balance)\b/i.test(text);
+  var combo=false;
+  if(ids.payment && (ids.urgency||impersonation||ids.offchannel||ids.threat)) combo=true;
+  if(family && (ids.payment||ids.offchannel)) combo=true;        // family framing + money/off-channel
+  if(ids.emergency && (ids.urgency||ids.payment||ids.offchannel)) combo=true;
+  if(impersonation && ids.cred && ids.link) combo=true;
+  if(ids.toogood && ids.payment) combo=true;
+  if(ids.bec && (becContext||ids.payment||ids.urgency||ids.cred)) combo=true;
+  if(ids.jobscam && (ids.toogood||ids.payment||ids.bec||ids.offchannel)) combo=true;
+  if(ids.pig && (ids.offchannel||ids.payment||ids.toogood)) combo=true;
+
+  var tier;
+  if(combo || score>=6) tier="scam";
+  else if(score>=3) tier="suspicious";
+  else tier="low";
+
+  return {tier:tier, score:score, fired:fired, ids:ids, combo:combo};
+}
+
+/* --- Verdict rendering ---------------------------------------------------- */
+var VERDICT_TEXT = {
+  scam:{label:"⚠️ Likely Scam", cls:"scam"},
+  suspicious:{label:"⚑ Suspicious — Verify Separately", cls:"suspicious"},
+  low:{label:"No Obvious Red Flags Found", cls:"low"}
+};
+var NEXT_BY_ID = {
+  payment:"This message asks for gift cards, a wire transfer, crypto, or a surprise 'fee'. Legitimate companies and agencies never do. Do not pay — that request alone marks it as a scam.",
+  emergency:"Hang up and call your family member directly on the number you already have saved. Ask them a safe phrase only your family knows. A 'new number' or a familiar-sounding voice can both be faked.",
+  family:"If this claims to be someone you know from a new number, reach them on the number you already have saved and confirm with a family safe phrase before doing anything.",
+  bec:"Treat any 'changed bank details' or new remittance account as fraud until proven otherwise. Call the vendor on a number you already have — never one from the email — and confirm the change by voice before paying.",
+  jobscam:"No real employer sends you a check to deposit, tells you to buy equipment from 'their vendor,' or charges you upfront. If an offer skips the interview or involves a check or a fee, it's a scam.",
+  pig:"A 'mentor' or new friend promising big trading returns, then moving you to WhatsApp/Telegram and crypto, is a long con. Don't send funds and don't install their 'trading platform.'",
+  gov:"Don't call any number or open any link in the message. Look up the agency or toll authority's official site yourself (type the address) and check your account there.",
+  bank:"Don't use the number or link in the message. Call the number printed on the back of your card or on your official statement.",
+  delivery:"Don't pay a 'delivery fee' or click the link. Check the order directly on the carrier's real website or app by typing the address yourself.",
+  cred:"Don't click and don't enter any password, PIN, or code. Open the real site or app yourself by typing the address you know.",
+  link:"Don't tap the link. If it claims to be a company you use, reach them through their official app or a web address you type yourself.",
+  threat:"Real agencies don't threaten arrest or instant shut-off over text or phone, and never demand immediate payment. The pressure is the scam.",
+  toogood:"If it promises winnings, free money, or guaranteed returns you didn't sign up for, it's bait. No one sends you back more than you send them.",
+  offchannel:"Don't move the conversation to WhatsApp, Telegram, or a new number. Scammers do this to get you away from real support."
+};
+
+function esc(s){return String(s).replace(/[&<>\"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+
+function renderVerdict(result){
+  var v=VERDICT_TEXT[result.tier];
+  var labelTxt = v.label;
+  if(result.tier==="low") labelTxt += " — Still Verify Independently";
+
+  var html='<div class="vcard '+v.cls+'" role="status">';
+  html+='<p class="vlabel">'+labelTxt+'</p>';
+  html+='<p class="disclaimer">Automated analysis for informational purposes only. Not legal, financial, or security advice.</p>';
+
+  // Red flags found
+  if(result.fired.length){
+    html+='<div class="vsec"><h3>Red flags found ('+result.fired.length+')</h3><ul>';
+    for(var i=0;i<result.fired.length;i++){
+      var f=result.fired[i];
+      html+='<li><span class="flag">'+esc(f.label)+'</span>';
+      if(f.evidence) html+=' <span class="ev">— found: &ldquo;'+esc(f.evidence)+'&rdquo;</span>';
+      html+='</li>';
+    }
+    html+='</ul></div>';
+    // Why it's suspicious
+    html+='<div class="vsec"><h3>Why it&rsquo;s suspicious</h3><ul>';
+    for(var j=0;j<result.fired.length;j++){ html+='<li>'+esc(result.fired[j].why)+'</li>'; }
+    html+='</ul></div>';
+  } else {
+    html+='<div class="vsec"><h3>Red flags found (0)</h3>'+
+      '<p style="margin:0">This message didn&rsquo;t trip the common scam patterns this tool checks for. '+
+      'That is <b>not</b> a guarantee it&rsquo;s genuine — polished scams, brand-new tricks, and messages in other languages can slip through. Verify anything that asks for money, logins, or personal details.</p></div>';
+  }
+
+  // Do this next
+  html+='<div class="nextbox"><h3>Do this next</h3><ul>';
+  var added={}, tailored=[];
+  var order=["payment","emergency","bec","jobscam","pig","family","gov","bank","delivery","cred","link","threat","toogood","offchannel"];
+  for(var k=0;k<order.length;k++){ if(result.ids[order[k]] && NEXT_BY_ID[order[k]] && !added[order[k]]){ tailored.push(NEXT_BY_ID[order[k]]); added[order[k]]=1; } }
+  for(var t=0;t<tailored.length;t++){ html+='<li>'+esc(tailored[t])+'</li>'; }
+  // Always-on guidance
+  html+='<li><b>Don&rsquo;t click links or call numbers inside the message.</b> Reach the organization through a number or app you already trust.</li>';
+  html+='<li>For any &ldquo;family emergency,&rdquo; hang up and call the person directly. Agree on a <b>family safe phrase</b> now, before you ever need it.</li>';
+  html+='<li>When in doubt, <b>wait</b>. Slowing down defeats almost every scam.</li>';
+  html+='</ul></div>';
+
+  html+='<p class="alwaysnote">This checker looks for common English-language scam patterns. It can miss novel or cleverly worded scams, and it can flag a legitimate-but-urgent message. It is a prompt to slow down and verify — not a final judgment.</p>';
+  html+='</div>';
+  return html;
+}
+
+/* --- Examples ------------------------------------------------------------- */
+var EXAMPLES = [
+  {id:"bank", title:"Bank alert", expected:"scam",
+   text:"Chase Alert: Unusual activity was detected on your account. Your account will be suspended within 24 hours. Verify your identity now to avoid a hold: http://chase-secure-verify.com/login"},
+  {id:"delivery", title:"Delivery text", expected:"scam",
+   text:"USPS: Your package is on hold due to an unpaid redelivery fee of $2.99. Pay now to release your parcel or it will be returned: https://usps-tracking-redelivery.top/pay"},
+  {id:"family", title:"Family emergency", expected:"scam",
+   text:"Mom, I lost my phone so this is my new number. I'm in trouble and need you to send $500 through Zelle right away. Please don't tell Dad, I'll explain later."},
+  {id:"gov", title:"Government call", expected:"scam",
+   text:"This is the Social Security Administration. Your SSN has been suspended due to suspicious activity linked to your name. To avoid arrest, call this number immediately or your benefits will be terminated."},
+  {id:"crypto", title:"Crypto giveaway", expected:"scam",
+   text:"Elon Musk Official Crypto Giveaway! Send 0.1 BTC to the wallet below and receive 1 BTC back, guaranteed. Limited time only, claim your reward here: https://elon-giveaway.live"},
+  {id:"bec", title:"Vendor bank change", expected:"scam",
+   text:"Hi, following up on invoice #4471. Please note our banking details have changed — use this account instead for the wire going forward. Remit to the new account below and confirm once payment is sent. Thanks."},
+  {id:"job", title:"Remote job offer", expected:"scam",
+   text:"Congratulations! You're hired for a remote data-entry role at $45/hour, no interview needed. We'll send you a check to deposit, then you buy equipment from our vendor with it. Reply to start onboarding today."},
+  {id:"mentor", title:"Trading mentor", expected:"scam",
+   text:"Hey! I made 300% returns last month — my mentor taught me a guaranteed strategy. I can teach you to trade crypto too. Let's continue on WhatsApp and I'll send you my signals group."},
+  {id:"toll", title:"Unpaid toll", expected:"scam",
+   text:"E-ZPass Notice: You have an unpaid toll of $6.99. To avoid a $50 late fee, settle your toll immediately: https://ezpass-toll-pay.xyz/settle"},
+  {id:"legit", title:"Normal reminder", expected:"low",
+   text:"Hi, this is Dr. Lee's office confirming your dental cleaning on Thursday at 2:30 PM. Reply C to confirm, or call us at the number on file if you need to reschedule. See you then!"},
+  {id:"itsme", title:"'It's me' (soft)", expected:"low",
+   text:"Hey, it's me — just wanted to say thanks for dinner last night, had a great time. Talk soon!"}
+];
+
+/* --- Wire up UI ----------------------------------------------------------- */
+var msgEl=document.getElementById("msg");
+var verdictEl=document.getElementById("verdict");
+
+function runCheck(){
+  var text=msgEl.value.trim();
+  if(!text){ verdictEl.innerHTML='<div class="vsec" style="background:#fff;border:1px solid var(--line)">Paste a message above, or tap an example, then press <b>Check this message</b>.</div>'; return; }
+  verdictEl.innerHTML=renderVerdict(analyze(text));
+  verdictEl.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("checkBtn").addEventListener("click",runCheck);
+document.getElementById("clearBtn").addEventListener("click",function(){ msgEl.value=""; verdictEl.innerHTML=""; msgEl.focus(); });
+
+var chips=document.getElementById("chips");
+EXAMPLES.forEach(function(ex){
+  var b=document.createElement("button");
+  b.className="chip"; b.type="button"; b.textContent=ex.title;
+  b.addEventListener("click",function(){ msgEl.value=ex.text; runCheck(); });
+  chips.appendChild(b);
+});
+
+/* --- Self-test ------------------------------------------------------------ */
+(function(){
+  var tbody=document.querySelector("#sttable tbody");
+  var labelOf={scam:"Likely Scam",suspicious:"Suspicious",low:"No obvious red flags"};
+  EXAMPLES.forEach(function(ex){
+    var got=analyze(ex.text).tier;
+    var ok=(got===ex.expected);
+    var tr=document.createElement("tr");
+    tr.innerHTML="<td>"+esc(ex.title)+"</td><td>"+labelOf[ex.expected]+"</td><td>"+labelOf[got]+
+      "</td><td class='"+(ok?"pass":"fail")+"'>"+(ok?"PASS":"FAIL")+"</td>";
+    tbody.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>
